@@ -99,6 +99,11 @@ const discordPath = ["Discord", "DiscordPTB", "DiscordCanary"]
     .map(c => join(process.env.LOCALAPPDATA ?? "", c))
     .find(p => existsSync(p));
 
+// Discord ouvert pendant l'inject ne recharge pas les reglages : on le ferme d'abord
+for (const exe of ["Discord.exe", "DiscordPTB.exe", "DiscordCanary.exe"]) {
+    if (spawnSync("taskkill", ["/F", "/IM", exe], { stdio: "ignore" }).status === 0) say(`>> ${exe} ferme.`, "yellow");
+}
+
 if (discordPath) {
     say(`>> pnpm inject (installation detectee : ${discordPath})...`, "cyan");
     const res = run("pnpm", ["inject", "--location", discordPath], { ...inVencord, stdio: ["inherit", "pipe", "pipe"], encoding: "utf8" });
